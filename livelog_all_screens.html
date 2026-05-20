@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>livelog — 전체 화면 모음</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+/* ── 기본 리셋 & 토큰 ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --sky: #0099E6;
+  --sky-tint: #E6F7FF;
+  --sky-dark: #0077B3;
+  --black: #0A0A0A;
+  --white: #FFFFFF;
+  --gray1: #F7F7F7;
+  --gray2: #EEEEEE;
+  --gray3: #888888;
+  --gray4: #444444;
+  --border: #E0E0E0;
+  --green-bg: #EAF3DE; --green-text: #3B6D11; --green-border: #639922;
+  --amber-bg: #FAEEDA; --amber-text: #854F0B; --amber-border: #BA7517;
+  --red-bg:   #FCEBEB; --red-text:   #A32D2D; --red-border:   #A32D2D;
+  --purple-bg: #EEEDFE; --purple-text: #534AB7; --purple-border: #7F77DD;
+  --pink-bg: #FBEAF0; --pink-text: #993556;
+  --font: 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, sans-serif;
+  --mono: 'SF Mono', 'Fira Mono', monospace;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 20px;
+}
+body { font-family: var(--font); background: #F0F0F0; color: var(--black); font-size: 14px; line-height: 1.5; }
+
+/* ── 페이지 레이아웃 ── */
+.page-header { background: var(--black); color: var(--white); padding: 32px 40px; }
+.page-header h1 { font-size: 36px; font-weight: 700; letter-spacing: -.02em; }
+.page-header h1 span { color: var(--sky); }
+.page-header p { color: var(--gray3); font-size: 13px; margin-top: 6px; }
+.section { padding: 32px 40px; }
+.section-title { font-size: 11px; font-weight: 500; color: var(--gray3); letter-spacing: .1em; text-transform: uppercase; font-family: var(--mono); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+.section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.screens-grid { display: grid; gap: 20px; }
+.screens-grid.cols2 { grid-template-columns: 1fr 1fr; }
+.screens-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+.screen-label { font-size: 11px; color: var(--gray3); font-family: var(--mono); margin-bottom: 8px; letter-spacing: .05em; }
+
+/* ── 공통 카드 ── */
+.card { background: var(--white); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.ch { padding: 12px 16px; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.ch-t { font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 7px; }
+.ch-s { font-size: 11px; color: var(--gray3); }
+.body { padding: 16px; }
+.lbl { font-size: 11px; font-weight: 500; color: var(--gray3); margin-bottom: 6px; }
+.fld { margin-bottom: 12px; }
+.inp { width: 100%; padding: 8px 11px; border: 0.5px solid var(--border); border-radius: var(--radius-md); font-size: 13px; background: var(--white); color: var(--black); outline: none; font-family: var(--font); }
+.inp:focus { border-color: var(--sky); box-shadow: 0 0 0 2px var(--sky-tint); }
+.inp::placeholder { color: var(--gray3); }
+textarea.inp { resize: none; line-height: 1.6; }
+.sel-w { position: relative; }
+.sel { width: 100%; padding: 8px 28px 8px 11px; border: 0.5px solid var(--border); border-radius: var(--radius-md); font-size: 13px; background: var(--white); color: var(--black); outline: none; appearance: none; font-family: var(--font); }
+.sel-w i { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--gray3); pointer-events: none; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.sep { height: 0.5px; background: var(--border); margin: 14px 0; }
+
+/* ── 버튼 ── */
+.btn-p { background: var(--sky); color: var(--white); border: none; border-radius: var(--radius-md); padding: 10px 18px; font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font); }
+.btn-p:hover { background: #0077B3; }
+.btn-o { background: none; border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 10px 18px; font-size: 13px; cursor: pointer; color: var(--gray3); display: inline-flex; align-items: center; gap: 6px; font-family: var(--font); }
+.btn-o:hover { background: var(--gray1); }
+.btn-danger { background: none; border: 0.5px solid var(--red-border); border-radius: var(--radius-md); padding: 9px 16px; font-size: 13px; cursor: pointer; color: var(--red-text); display: inline-flex; align-items: center; gap: 6px; font-family: var(--font); }
+.btn-danger-solid { background: var(--red-bg); border: none; border-radius: var(--radius-md); padding: 10px 18px; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--red-text); display: inline-flex; align-items: center; gap: 6px; font-family: var(--font); }
+.form-footer { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-top: 0.5px solid var(--border); background: var(--gray1); }
+.form-footer-right { margin-left: auto; display: flex; gap: 8px; }
+
+/* ── 배지 & 태그 ── */
+.badge { font-size: 10px; padding: 2px 7px; border-radius: var(--radius-pill); }
+.b-concert { background: var(--pink-bg); color: var(--pink-text); }
+.b-festival { background: var(--purple-bg); color: var(--purple-text); }
+.chip { background: var(--purple-bg); color: var(--purple-text); font-size: 11px; padding: 4px 9px; border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: 4px; }
+.chip-add { background: none; border: 0.5px dashed var(--border); color: var(--gray3); font-size: 11px; padding: 4px 9px; border-radius: var(--radius-pill); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-family: var(--font); }
+.tag-chip { font-size: 10px; padding: 2px 7px; border-radius: var(--radius-pill); background: var(--gray1); color: var(--gray3); }
+.tt-btn { padding: 5px 11px; font-size: 12px; border: 0.5px solid var(--border); border-radius: var(--radius-pill); cursor: pointer; color: var(--gray3); background: none; font-family: var(--font); }
+.tt-btn.on { background: var(--purple-bg); border-color: var(--purple-border); color: var(--purple-text); }
+.view-tag { font-size: 10px; padding: 2px 7px; border-radius: var(--radius-pill); }
+.vt-g { background: var(--green-bg); color: var(--green-text); }
+.vt-m { background: var(--amber-bg); color: var(--amber-text); }
+.vt-b { background: var(--red-bg); color: var(--red-text); }
+.ai-badge { font-size: 9px; background: var(--purple-bg); color: var(--purple-text); padding: 1px 5px; border-radius: 10px; }
+
+/* ── 티켓 카드 ── */
+.ticket { display: flex; border-radius: var(--radius-lg); border: 0.5px solid var(--border); overflow: hidden; background: var(--white); }
+.t-stub { width: 5px; flex-shrink: 0; }
+.t-poster { width: 72px; flex-shrink: 0; position: relative; overflow: hidden; background: var(--gray1); border-left: 0.5px dashed var(--border); }
+.t-poster-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--gray3); font-size: 10px; padding: 8px; text-align: center; }
+.t-body { flex: 1; padding: 12px 14px; min-width: 0; border-left: 0.5px dashed var(--border); }
+.t-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.t-title { font-size: 14px; font-weight: 500; }
+.t-actions { display: flex; gap: 3px; flex-shrink: 0; }
+.t-btn { padding: 4px 9px; font-size: 11px; border: 0.5px solid var(--border); border-radius: var(--radius-md); cursor: pointer; background: none; color: var(--gray3); display: flex; align-items: center; gap: 3px; font-family: var(--font); }
+.t-btn.edit:hover { border-color: var(--sky); color: var(--sky); background: var(--sky-tint); }
+.t-btn.del:hover { border-color: var(--red-border); color: var(--red-text); background: var(--red-bg); }
+.t-meta { font-size: 11px; color: var(--gray3); margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.t-lineup { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+.t-lineup .chip { font-size: 10px; background: var(--gray1); color: var(--gray3); }
+.t-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 0.5px dashed var(--border); }
+.stars { font-size: 12px; color: var(--sky); }
+.t-saved { font-size: 10px; color: var(--gray3); }
+
+/* ── 네비게이션 ── */
+.app-topbar { background: var(--white); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 11px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.app-logo { font-size: 15px; font-weight: 700; color: var(--black); letter-spacing: -.02em; }
+.app-logo span { color: var(--sky); }
+.app-nav { display: flex; background: var(--white); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 12px; }
+.nav-tab { flex: 1; padding: 9px 4px; font-size: 12px; text-align: center; color: var(--gray3); cursor: pointer; border-right: 0.5px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 4px; }
+.nav-tab:last-child { border-right: none; }
+.nav-tab.on { background: var(--gray1); color: var(--black); font-weight: 500; }
+
+/* ── 등록 모드 선택 ── */
+.mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; }
+.mode-card { border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 16px 14px; cursor: pointer; text-align: center; }
+.mode-card:hover { background: var(--gray1); }
+.mode-card.sel { border: 2px solid var(--sky); background: var(--sky-tint); }
+.mc-icon { font-size: 28px; color: var(--gray3); margin-bottom: 8px; }
+.mc-name { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+.mc-desc { font-size: 11px; color: var(--gray3); line-height: 1.5; }
+
+/* ── 업로드 존 ── */
+.upload-zone { border: 0.5px dashed var(--border); border-radius: var(--radius-md); padding: 22px 16px; text-align: center; cursor: pointer; }
+.upload-zone:hover { background: var(--gray1); }
+.uz-icon { font-size: 28px; color: var(--gray3); margin-bottom: 8px; }
+.uz-text { font-size: 13px; color: var(--gray3); }
+.uz-sub { font-size: 11px; color: var(--gray3); margin-top: 3px; opacity: .7; }
+
+/* ── AI 파싱 상태 ── */
+.ai-bar { background: var(--purple-bg); border-radius: var(--radius-md); padding: 10px 12px; display: flex; align-items: center; gap: 8px; }
+.ai-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--purple-border); flex-shrink: 0; animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;}50%{opacity:.3;} }
+.parsed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.pf { background: var(--gray1); border-radius: var(--radius-md); padding: 9px 11px; }
+.pf-lbl { font-size: 10px; color: var(--gray3); margin-bottom: 3px; display: flex; align-items: center; gap: 4px; }
+.pf-val { font-size: 13px; font-weight: 500; outline: none; border-bottom: 0.5px dashed var(--border); padding-bottom: 1px; }
+.edit-hint { font-size: 10px; color: var(--sky); margin-top: 2px; }
+.confirm-row { display: flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 12px; color: var(--gray3); }
+.confirm-row i { color: var(--green-text); font-size: 14px; }
+
+/* ── 좌석 & 시야 ── */
+.view-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+.vbtn { border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 9px 6px; cursor: pointer; text-align: center; background: none; font-family: var(--font); }
+.vbtn i { font-size: 16px; display: block; margin-bottom: 3px; }
+.vbtn span { font-size: 11px; font-weight: 500; }
+.vbtn.good { border-color: var(--green-border); background: var(--green-bg); color: var(--green-text); }
+.vbtn.mid  { border-color: var(--amber-border); background: var(--amber-bg); color: var(--amber-text); }
+.vbtn.bad  { border-color: var(--red-border);   background: var(--red-bg);   color: var(--red-text); }
+
+/* ── 별점 ── */
+.star-btn { font-size: 24px; cursor: pointer; color: var(--border); }
+.star-btn.lit { color: var(--sky); }
+.stars-row { display: flex; gap: 4px; }
+
+/* ── 세트리스트 ── */
+.song-list { display: flex; flex-direction: column; }
+.song-item { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 0.5px solid var(--border); cursor: grab; }
+.song-item:last-child { border-bottom: none; }
+.drag-handle { color: var(--gray3); font-size: 14px; padding: 2px; flex-shrink: 0; }
+.song-num { width: 20px; font-size: 12px; color: var(--gray3); text-align: right; flex-shrink: 0; }
+.song-name { flex: 1; font-size: 13px; font-weight: 500; }
+.song-badges { display: flex; gap: 4px; }
+.b-fav { font-size: 10px; padding: 2px 7px; border-radius: var(--radius-pill); cursor: pointer; border: none; font-family: var(--font); background: var(--amber-bg); color: var(--amber-text); }
+.b-fav.on { background: #BA7517; color: var(--amber-bg); }
+.b-memo { font-size: 10px; padding: 2px 7px; border-radius: var(--radius-pill); cursor: pointer; border: none; font-family: var(--font); background: var(--gray1); color: var(--gray3); }
+.song-del { width: 22px; height: 22px; border-radius: 50%; border: 0.5px solid var(--border); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--gray3); font-size: 12px; flex-shrink: 0; }
+.song-del:hover { background: var(--gray1); }
+.encore-divider { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
+.encore-line { flex: 1; height: 0.5px; background: var(--border); }
+.encore-lbl { font-size: 10px; color: var(--purple-text); background: var(--purple-bg); padding: 2px 8px; border-radius: var(--radius-pill); white-space: nowrap; }
+.add-song-row { display: flex; gap: 7px; align-items: center; margin-top: 8px; }
+.add-inp { flex: 1; padding: 8px 11px; border: 0.5px solid var(--border); border-radius: var(--radius-md); font-size: 13px; outline: none; font-family: var(--font); }
+.add-inp:focus { border-color: var(--sky); }
+.setlist-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.sl-stat { background: var(--gray1); border-radius: var(--radius-md); padding: 8px 10px; text-align: center; }
+.sl-num { font-size: 18px; font-weight: 500; }
+.sl-lbl { font-size: 10px; color: var(--gray3); margin-top: 2px; }
+.import-btns { display: flex; gap: 7px; margin-bottom: 12px; }
+.import-btn { flex: 1; padding: 8px; border: 0.5px solid var(--border); border-radius: var(--radius-md); background: none; font-size: 12px; cursor: pointer; color: var(--gray3); display: flex; align-items: center; justify-content: center; gap: 5px; font-family: var(--font); }
+.import-btn.sky { border-color: var(--sky); color: var(--sky); background: var(--sky-tint); }
+
+/* ── 티켓 가격 ── */
+.price-section { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.price-box { border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 12px; }
+.price-box.highlight { border-color: var(--sky); border-width: 1.5px; }
+.pb-title { font-size: 11px; font-weight: 500; color: var(--gray3); margin-bottom: 8px; display: flex; align-items: center; gap: 5px; }
+.price-inp-wrap { position: relative; }
+.pfx { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--gray3); pointer-events: none; }
+.price-inp { width: 100%; padding: 8px 11px 8px 26px; border: 0.5px solid var(--border); border-radius: var(--radius-md); font-size: 14px; font-weight: 500; background: var(--white); color: var(--black); outline: none; font-family: var(--font); }
+.price-inp:focus { border-color: var(--sky); box-shadow: 0 0 0 2px var(--sky-tint); }
+.price-sub { font-size: 11px; color: var(--gray3); margin-top: 5px; line-height: 1.5; }
+.diff-badge { font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: var(--radius-md); margin-top: 12px; text-align: center; }
+.diff-save { background: var(--green-bg); color: var(--green-text); }
+.diff-extra { background: var(--amber-bg); color: var(--amber-text); }
+.price-summary { background: var(--gray1); border-radius: var(--radius-md); padding: 11px 13px; margin-top: 14px; }
+.sum-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.sum-item .sum-lbl { font-size: 10px; color: var(--gray3); }
+.sum-item .sum-val { font-size: 13px; font-weight: 500; margin-top: 2px; }
+
+/* ── 후기 분석 ── */
+.analysis-result { background: var(--gray1); border-radius: var(--radius-md); padding: 10px 12px; margin-top: 8px; }
+.ar-section { margin-bottom: 8px; }
+.ar-label { font-size: 11px; font-weight: 500; color: var(--gray3); margin-bottom: 5px; display: flex; align-items: center; gap: 4px; }
+.ar-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.ar-tag { font-size: 11px; padding: 3px 8px; border-radius: var(--radius-pill); }
+.mood-pos { background: var(--green-bg); color: var(--green-text); }
+.kw-tag { background: var(--purple-bg); color: var(--purple-text); }
+.si-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.si-lbl { font-size: 11px; color: var(--gray3); width: 40px; }
+.si-bg { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.si-bar { height: 100%; border-radius: 3px; }
+.si-val { font-size: 11px; font-weight: 500; min-width: 26px; text-align: right; }
+.stream-box { font-size: 12px; color: var(--purple-text); line-height: 1.7; padding: 10px 12px; background: var(--purple-bg); border-radius: var(--radius-md); margin-top: 8px; }
+.analyze-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px; border: 0.5px solid var(--sky); border-radius: var(--radius-md); background: none; font-size: 12px; color: var(--purple-text); cursor: pointer; width: 100%; margin-top: 8px; font-family: var(--font); }
+.analyze-btn:hover { background: var(--sky-tint); }
+
+/* ── 삭제 확인 ── */
+.delete-confirm { background: var(--white); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.dc-body { padding: 24px; text-align: center; }
+.dc-icon { font-size: 32px; color: var(--red-text); margin-bottom: 10px; }
+.dc-title { font-size: 15px; font-weight: 500; margin-bottom: 5px; }
+.dc-desc { font-size: 13px; color: var(--gray3); line-height: 1.6; margin-bottom: 16px; }
+.dc-record { background: var(--gray1); border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: 16px; text-align: left; }
+.dc-record-title { font-size: 13px; font-weight: 500; }
+.dc-record-meta { font-size: 11px; color: var(--gray3); margin-top: 3px; }
+.dc-footer { display: flex; gap: 8px; justify-content: center; }
+
+/* ── 수정 모드 ── */
+.edit-notice { background: var(--sky-tint); border-radius: var(--radius-md); padding: 9px 13px; font-size: 12px; color: var(--sky); display: flex; align-items: center; gap: 7px; margin-bottom: 12px; }
+
+/* ── 공연장 시야 ── */
+.venue-map-wrap { padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.venue-stage { width: 160px; height: 28px; background: var(--gray1); border: 0.5px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--gray3); }
+.zone-row { display: flex; gap: 5px; justify-content: center; }
+.zone-block { border-radius: 6px; padding: 8px 7px; cursor: pointer; text-align: center; min-width: 56px; border: 1.5px solid transparent; }
+.zone-block:hover { border-color: currentColor; }
+.zone-block.sel { outline: 2px solid var(--sky); outline-offset: 1px; }
+.z-g { background: var(--green-bg); color: var(--green-text); }
+.z-m { background: var(--amber-bg); color: var(--amber-text); }
+.z-b { background: var(--red-bg);   color: var(--red-text); }
+.zb-name { font-size: 10px; font-weight: 500; display: block; }
+.zb-score { font-size: 10px; display: block; }
+.zb-cnt { font-size: 9px; display: block; opacity: .8; }
+.map-legend { display: flex; gap: 12px; flex-wrap: wrap; padding: 0 14px 12px; }
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--gray3); }
+.leg-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+/* ── 커뮤니티 피드 ── */
+.ff-row { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 0.5px solid var(--border); }
+.ff { padding: 5px 10px; font-size: 11px; border: 0.5px solid var(--border); border-radius: var(--radius-pill); cursor: pointer; color: var(--gray3); background: none; font-family: var(--font); }
+.ff.on { background: var(--purple-bg); border-color: var(--purple-border); color: var(--purple-text); }
+.post { padding: 14px; border-bottom: 0.5px solid var(--border); }
+.post:last-child { border-bottom: none; }
+.avatar { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; flex-shrink: 0; }
+.pa-btn { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--gray3); cursor: pointer; border: none; background: none; padding: 0; font-family: var(--font); }
+
+/* ── AI 통계 ── */
+.stat-card { background: var(--white); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 10px; }
+.sc-header { padding: 10px 14px; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.sc-title { font-size: 12px; font-weight: 500; color: var(--gray3); }
+.ai-insight { background: var(--purple-bg); border-radius: var(--radius-md); padding: 10px 12px; margin: 10px 14px; }
+.ai-insight-label { font-size: 10px; color: var(--purple-text); font-weight: 500; margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
+.ai-insight-text { font-size: 12px; color: #3C3489; line-height: 1.7; }
+.mb-row { padding: 5px 14px; display: flex; align-items: center; gap: 8px; }
+.mb-lbl { font-size: 11px; color: var(--gray3); width: 36px; }
+.mb-bg { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.mb-bar { height: 100%; border-radius: 3px; }
+.mb-val { font-size: 11px; font-weight: 500; min-width: 28px; text-align: right; }
+.artist-row { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-bottom: 0.5px solid var(--border); }
+.artist-row:last-child { border-bottom: none; }
+.rank-n { font-size: 11px; color: var(--gray3); width: 14px; }
+.a-dot { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; flex-shrink: 0; }
+.a-name { font-size: 12px; font-weight: 500; flex: 1; }
+.a-cnt { font-size: 11px; color: var(--gray3); }
+.a-bar-bg { width: 44px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.a-bar { height: 100%; border-radius: 2px; }
+
+/* ── 반응형 ── */
+@media (max-width: 900px) {
+  .screens-grid.cols2, .screens-grid.cols3 { grid-template-columns: 1fr; }
+  .section { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>live<span>.</span>log</h1>
+  <p>앱 전체 화면 코드 모음 — 대화에서 제작된 UI 컴포넌트</p>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 01. 앱 기본 구조 -->
+<!-- ════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">01. 앱 기본 구조 — 탑바 & 내비게이션</div>
+  <div class="app-topbar">
+    <div class="app-logo">live<span>.</span>log</div>
+    <div style="display:flex;gap:8px;">
+      <button class="tt-btn" style="display:flex;align-items:center;gap:5px;"><i class="ti ti-camera"></i>빠른 등록</button>
+    </div>
+  </div>
+  <div class="app-nav">
+    <div class="nav-tab on"><i class="ti ti-plus"></i>등록</div>
+    <div class="nav-tab"><i class="ti ti-music"></i>공연</div>
+    <div class="nav-tab"><i class="ti ti-users"></i>커뮤니티</div>
+    <div class="nav-tab"><i class="ti ti-building"></i>공연장</div>
+    <div class="nav-tab"><i class="ti ti-chart-bar"></i>통계</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 02. 등록 방식 선택 -->
+<!-- ════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">02. 등록 방식 선택</div>
+  <div class="card" style="max-width:600px;">
+    <div class="ch"><span class="ch-t"><i class="ti ti-plus" style="color:var(--sky)"></i>공연 추가</span><span class="ch-s">등록 방식을 선택해주세요</span></div>
+    <div class="mode-grid">
+      <div class="mode-card sel">
+        <div class="mc-icon"><i class="ti ti-forms"></i></div>
+        <div class="mc-name">직접 등록</div>
+        <div class="mc-desc">정보를 직접 입력하고 포스터 사진도 함께 등록</div>
+      </div>
+      <div class="mode-card">
+        <div class="mc-icon"><i class="ti ti-camera"></i></div>
+        <div class="mc-name">간편 등록</div>
+        <div class="mc-desc">티켓·포스터 사진을 올리면 AI가 기본 정보를 자동완성</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 03. 직접 등록 폼 -->
+<!-- ════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">03. 직접 등록 폼</div>
+  <div class="card" style="max-width:640px;">
+    <div class="ch"><span class="ch-t"><i class="ti ti-forms" style="color:var(--sky)"></i>직접 등록</span></div>
+    <div class="body">
+      <!-- 포스터 업로드 -->
+      <div class="fld">
+        <div class="lbl">포스터 / 티켓 사진 <span style="font-size:10px;color:var(--gray3);font-weight:400;">(선택)</span></div>
+        <div class="upload-zone">
+          <div class="uz-icon"><i class="ti ti-photo"></i></div>
+          <div class="uz-text">사진 첨부</div>
+          <div class="uz-sub">클릭하거나 드래그</div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="fld">
+          <div class="lbl">공연 유형 <span style="color:#D4537E">*</span></div>
+          <div class="sel-w"><select class="sel"><option>콘서트</option><option>페스티벌</option><option>쇼케이스</option></select><i class="ti ti-chevron-down"></i></div>
+        </div>
+        <div class="fld">
+          <div class="lbl">날짜 <span style="color:#D4537E">*</span></div>
+          <input class="inp" type="date" value="2025-05-20">
+        </div>
+      </div>
+      <div class="fld">
+        <div class="lbl">공연명 <span style="color:#D4537E">*</span></div>
+        <input class="inp" type="text" placeholder="예: DAY6 콘서트 2025" value="DAY6 콘서트 2025">
+      </div>
+      <div class="fld">
+        <div class="lbl">공연장 <span style="color:#D4537E">*</span></div>
+        <input class="inp" type="text" value="KSPO돔">
+      </div>
+      <div class="fld">
+        <div class="lbl">라인업</div>
+        <input class="inp" type="text" placeholder="아티스트 검색 후 추가" style="margin-bottom:7px;">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <div class="chip"><i class="ti ti-music" style="font-size:10px;"></i>DAY6</div>
+          <div class="chip-add"><i class="ti ti-plus" style="font-size:10px;"></i>추가</div>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <!-- 좌석 -->
+      <div class="fld">
+        <div class="lbl">좌석</div>
+        <div class="row3">
+          <input class="inp" type="text" placeholder="구역" value="1층 A구역">
+          <input class="inp" type="text" placeholder="열" value="14열">
+          <input class="inp" type="text" placeholder="번" value="23번">
+        </div>
+      </div>
+      <!-- 시야 -->
+      <div class="fld">
+        <div class="lbl">시야</div>
+        <div class="view-btns">
+          <button class="vbtn good"><i class="ti ti-eye"></i><span>잘 보임</span></button>
+          <button class="vbtn"><i class="ti ti-eye-off"></i><span>일부 가림</span></button>
+          <button class="vbtn"><i class="ti ti-eye-x"></i><span>많이 가림</span></button>
+        </div>
+      </div>
+      <!-- 별점 -->
+      <div class="fld">
+        <div class="lbl">별점</div>
+        <div class="stars-row">
+          <span class="star-btn lit">★</span><span class="star-btn lit">★</span><span class="star-btn lit">★</span><span class="star-btn lit">★</span><span class="star-btn lit">★</span>
+        </div>
+      </div>
+      <!-- 후기 -->
+      <div class="fld" style="margin-bottom:0;">
+        <div class="lbl">후기</div>
+        <textarea class="inp" rows="4" placeholder="공연 느낌, 세트리, 기억에 남는 순간 등">인트로부터 Zombie 시작하자마자 눈물 났고...</textarea>
+        <button class="analyze-btn"><i class="ti ti-brain" style="font-size:13px;"></i>AI 후기 분석</button>
+      </div>
+    </div>
+    <div class="form-footer">
+      <span style="font-size:11px;color:var(--gray3);" id="draft-hint"></span>
+      <div class="form-footer-right">
+        <button class="btn-o" onclick="document.getElementById('draft-hint').textContent='임시저장 완료 · '+new Date().toLocaleTimeString('ko',{hour:'2-digit',minute:'2-digit'});document.getElementById('draft-hint').style.color='#3B6D11';">
+          <i class="ti ti-device-floppy"></i>임시저장
+        </button>
+        <button class="btn-p"><i class="ti ti-check"></i>저장하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 04. 간편 등록 (AI 스캔) -->
+<!-- ════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">04. 간편 등록 — AI 스캔 결과</div>
+  <div class="card" style="max-width:640px;">
+    <div class="ch"><span class="ch-t"><i class="ti ti-camera" style="color:var(--sky)"></i>간편 등록</span></div>
+    <div class="body">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;">
+        <i class="ti ti-circle-check" style="font-size:14px;color:var(--green-text);"></i>
+        <span style="font-size:12px;color:var(--green-text);font-weight:500;">포스터에서 정보를 인식했어요. 틀린 부분만 수정해주세요.</span>
+      </div>
+      <!-- 포스터 미리보기 (placeholder) -->
+      <div style="width:80px;height:110px;border-radius:8px;background:linear-gradient(135deg,#001a33,#003d6e,#0099e6);margin-bottom:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;">
+        <div style="font-size:9px;color:rgba(255,255,255,.7);text-align:center;font-weight:500;">DAY6<br><span style="font-weight:400;opacity:.6;">2025</span></div>
+      </div>
+      <div class="parsed-grid">
+        <div class="pf"><div class="pf-lbl">공연명 <span class="ai-badge">AI</span></div><div class="pf-val" contenteditable="true">DAY6 콘서트 2025</div><div class="edit-hint">탭해서 수정</div></div>
+        <div class="pf"><div class="pf-lbl">유형 <span class="ai-badge">AI</span></div><div class="pf-val" contenteditable="true">콘서트</div><div class="edit-hint">탭해서 수정</div></div>
+        <div class="pf"><div class="pf-lbl">날짜 <span class="ai-badge">AI</span></div><div class="pf-val" contenteditable="true">2025-03-15</div><div class="edit-hint">탭해서 수정</div></div>
+        <div class="pf"><div class="pf-lbl">공연장 <span class="ai-badge">AI</span></div><div class="pf-val" contenteditable="true">KSPO돔</div><div class="edit-hint">탭해서 수정</div></div>
+      </div>
+      <div class="fld">
+        <div class="lbl">라인업 <span class="ai-badge">AI</span></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">
+          <div class="chip"><i class="ti ti-music" style="font-size:10px;"></i>DAY6</div>
+          <div class="chip"><i class="ti ti-music" style="font-size:10px;"></i>Young K</div>
+          <div class="chip"><i class="ti ti-music" style="font-size:10px;"></i>성진</div>
+          <div class="chip-add"><i class="ti ti-plus" style="font-size:10px;"></i>추가</div>
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div class="confirm-row"><i class="ti ti-circle-check"></i>공연명 확인</div>
+        <div class="confirm-row"><i class="ti ti-circle-check"></i>날짜 확인</div>
+        <div class="confirm-row"><i class="ti ti-circle-check"></i>공연장 확인</div>
+        <div class="confirm-row"><i class="ti ti-circle-check"></i>라인업 확인</div>
+      </div>
+    </div>
+    <div class="form-footer">
+      <div class="form-footer-right">
+        <button class="btn-p" style="width:100%;"><i class="ti ti-check"></i>확인 완료 — 후기 작성하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 05. 세트리스트 기록 -->
+<!-- ════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">05. 세트리스트 기록</div>
+  <div class="card" style="max-width:640px;">
+    <div class="ch"><span class="ch-t"><i class="ti ti-playlist" style="color:var(--sky)"></i>세트리스트</span><span class="ch-s">드래그로 순서 변경</span></div>
+    <div class="body">
+      <div class="setlist-stats">
+        <div class="sl-stat"><div class="sl-num">8</div><div class="sl-lbl">총 곡수</div></div>
+        <div class="sl-stat"><div class="sl-num" style="color:var(--amber-text);">2</div><div class="sl-lbl">최애곡</div></div>
+        <div class="sl-stat"><div class="sl-num" style="color:var(--purple-text);">3</div><div class="sl-lbl">앙코르</div></div>
+      </div>
+      <div class="import-btns">
+        <button class="import-btn sky"><i class="ti ti-world" style="font-size:13px;"></i>setlist.fm에서 불러오기</button>
+        <button class="import-btn"><i class="ti ti-refresh" style="font-size:13px;"></i>초기화</button>
+      </div>
+      <div class="song-list" id="songList">
+        <div class="song-item"><div class="drag-handle"><i class="ti ti-grip-vertical"></i></div><div class="song-num">1</div><div style="flex:1;"><div style="display:flex;align-items:center;gap:6px;"><span class="song-name">Zombie</span><div class="song-badges"><button class="b-fav on">★</button><button class="b-memo">메모</button></div></div></div><button class="song-del"><i class="ti ti-x"></i></button></div>
+        <div class="song-item"><div class="drag-handle"><i class="ti ti-grip-vertical"></i></div><div class="song-num">2</div><div style="flex:1;"><div style="display:flex;align-items:center;gap:6px;"><span class="song-name">Shoot Me</span><div class="song-badges"><button class="b-fav">☆</button><button class="b-memo">메모</button></div></div></div><button class="song-del"><i class="ti ti-x"></i></button></div>
+        <div class="song-item"><div class="drag-handle"><i class="ti ti-grip-vertical"></i></div><div class="song-num">3</div><div style="flex:1;"><div style="display:flex;align-items:center;gap:6px;"><span class="song-name">Hi Hello</span><div class="song-badges"><button class="b-fav">☆</button><button class="b-memo">메모</button></div></div><div style="font-size:11px;color:var(--gray3);margin-top:3px;">떼창 구간 진짜 미쳤음</div></div><button class="song-del"><i class="ti ti-x"></i></button></div>
+        <div class="song-item"><div class="drag-handle"><i class="ti ti-grip-vertical"></i></div><div class="song-num">4</div><div style="flex:1;"><div style="display:flex;align-items:center;gap:6px;"><span class="song-name">Time of Our Life</span><div class="song-badges"><button class="b-fav">☆</button><button class="b-memo">메모</button></div></div></div><button class="song-del"><i class="ti ti-x"></i></button></div>
+        <div class="encore-divider"><div class="encore-line"></div><div class="encore-lbl"><i class="ti ti-star" style="font-size:10px;"></i> 앙코르</div><div class="encore-line"></div></div>
+        <div class="song-item"><div class="drag-handle"><i class="ti ti-grip-vertical"></i></div><div class="song-num">1</div><div style="flex:1;"><div style="display:flex;align-items:center;gap:6px;"><span class="song-name">Good Night</span><div class="song-badges"><button class="b-fav on">★</button><button class="b-memo">메모</button></div></div><div style="font-size:11px;color:var(--gray3);margin-top:3px;">마지막 곡 — 눈물</div></div><button class="song-del"><i class="ti ti-x"></i></button></div>
+        <div class="song-item"><div class="drag-handle"><i class="ti ti-grip-vertical"></i></div><div class="song-num">2</div><div style="flex:1;"><div style="display:flex;align-items:center;gap:6px;"><span class="song-name">You Were Beautiful</span><div class="song-badges"><button class="b-fav">☆</button><button class="b-memo">메모</button></div></div></div><button class="song-del"><i class="ti ti-x"></i></button></div>
+      </div>
+      <div class="add-song-row">
+        <input class="add-inp" placeholder="곡 제목 입력 후 추가">
+        <button class="btn-p" style="font-size:12px;padding:8px 14px;"><i class="ti ti-plus"></i>추가</button>
+        <button class="btn-o" style="font-size:12px;padding:8px 12px;border-color:var(--sky);color:var(--sky);">앙코르</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 06. 티켓 가격 기록 -->
+<!-- ════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">06. 티켓 가격 기록</div>
+  <div class="card" style="max-width:600px;">
+    <div class="ch"><span class="ch-t"><i class="ti ti-receipt" style="color:var(--sky)"></i>티켓 가격</span><span class="ch-s">선택 입력</span></div>
+    <div class="body">
+      <div class="fld">
+        <div class="lbl">티켓 종류</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="tt-btn on">일반석</button>
+          <button class="tt-btn">VIP</button>
+          <button class="tt-btn">팬클럽 선예매</button>
+          <button class="tt-btn">스탠딩</button>
+          <button class="tt-btn">초청권</button>
+          <button class="tt-btn">무료</button>
+        </div>
+      </div>
+      <div class="fld">
+        <div class="lbl">예매처</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="tt-btn on">인터파크</button>
+          <button class="tt-btn">멜론티켓</button>
+          <button class="tt-btn">티켓링크</button>
+          <button class="tt-btn">yes24</button>
+          <button class="tt-btn">직거래</button>
+          <button class="tt-btn">기타</button>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="price-section">
+        <div class="price-box">
+          <div class="pb-title"><i class="ti ti-tag" style="font-size:13px;"></i>정가</div>
+          <div class="price-inp-wrap"><span class="pfx">₩</span><input class="price-inp" type="number" placeholder="0" value="99000" id="facePrice" oninput="calcPriceDiff()"></div>
+          <div class="price-sub">공식 티켓 정가<br>(수수료 제외)</div>
+        </div>
+        <div class="price-box highlight">
+          <div class="pb-title"><i class="ti ti-ticket" style="font-size:13px;color:var(--sky);"></i>실제 구매가</div>
+          <div class="price-inp-wrap"><span class="pfx">₩</span><input class="price-inp" type="number" placeholder="0" value="110000" id="buyPrice" oninput="calcPriceDiff()"></div>
+          <div class="price-sub">내가 실제로 낸 금액<br>(수수료·할인 반영 후)</div>
+        </div>
+      </div>
+      <div id="priceDiff" class="diff-badge diff-extra" style="display:block;">
+        <i class="ti ti-trending-up" style="font-size:13px;vertical-align:-2px;"></i> 정가보다 11,000원 더 냈어요 (수수료 포함)
+      </div>
+      <div class="fld" style="margin-top:12px;margin-bottom:0;">
+        <div class="lbl">메모 <span style="font-weight:400;color:var(--gray3);">(선택)</span></div>
+        <input class="inp" type="text" placeholder="예: 신한카드 10% 할인, 팬클 당첨, 친구한테 양도받음">
+      </div>
+      <div class="price-summary" style="margin-top:12px;">
+        <div class="sum-row">
+          <div class="sum-item"><div class="sum-lbl">티켓 종류</div><div class="sum-val">일반석</div></div>
+          <div class="sum-item"><div class="sum-lbl">예매처</div><div class="sum-val">인터파크</div></div>
+          <div class="sum-item"><div class="sum-lbl">정가</div><div class="sum-val">₩99,000</div></div>
+          <div class="sum-item"><div class="sum-lbl">실제 구매가</div><div class="sum-val" style="color:var(--sky);">₩110,000</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 07. 저장된 기록 카드 (수정/삭제) -->
+<!-- ════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">07. 저장된 기록 카드 — 포스터 + 수정·삭제</div>
+  <div style="display:flex;flex-direction:column;gap:8px;max-width:640px;">
+    <div class="ticket">
+      <div class="t-stub" style="background:#0099E6;"></div>
+      <div class="t-poster" style="min-height:110px;">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,#001a33,#003d6e,#0099e6);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;">
+          <div style="font-size:9px;color:rgba(255,255,255,.5);letter-spacing:.08em;margin-bottom:3px;">2025</div>
+          <div style="font-size:11px;font-weight:500;color:#fff;text-align:center;line-height:1.4;">DAY6</div>
+          <div style="font-size:8px;color:rgba(255,255,255,.6);margin-top:2px;">CONCERT</div>
+        </div>
+      </div>
+      <div class="t-body">
+        <div class="t-top">
+          <div><div style="display:flex;align-items:center;gap:5px;margin-bottom:4px;"><span class="badge b-concert">콘서트</span></div><div class="t-title">DAY6 콘서트 2025</div></div>
+          <div class="t-actions">
+            <button class="t-btn edit"><i class="ti ti-edit" style="font-size:12px;"></i>수정</button>
+            <button class="t-btn del"><i class="ti ti-trash" style="font-size:12px;"></i>삭제</button>
+          </div>
+        </div>
+        <div class="t-meta"><span><i class="ti ti-calendar" style="font-size:11px;"></i> 2025.03.15</span><span><i class="ti ti-map-pin" style="font-size:11px;"></i> KSPO돔</span><span><i class="ti ti-armchair" style="font-size:11px;"></i> 1층 A구역 14열</span></div>
+        <div class="t-lineup"><span class="chip" style="font-size:10px;background:var(--gray1);color:var(--gray3);">DAY6</span><span class="chip" style="font-size:10px;background:var(--gray1);color:var(--gray3);">Young K</span><span class="chip" style="font-size:10px;background:var(--gray1);color:var(--gray3);">성진</span></div>
+        <div class="t-footer"><div class="stars">★★★★★</div><div style="display:flex;align-items:center;gap:5px;"><span class="view-tag vt-g">시야 굿</span><span class="t-saved">2025.03.16 저장</span></div></div>
+      </div>
+    </div>
+
+    <div class="ticket">
+      <div class="t-stub" style="background:#7F77DD;"></div>
+      <div class="t-poster" style="min-height:110px;">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,#111,#333);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;">
+          <div style="font-size:8px;color:rgba(255,255,255,.5);letter-spacing:.08em;margin-bottom:3px;">FESTIVAL</div>
+          <div style="font-size:10px;font-weight:500;color:#fff;text-align:center;line-height:1.4;">WATER<br>BOMB</div>
+          <div style="font-size:8px;color:rgba(255,255,255,.6);margin-top:3px;">SEOUL 2024</div>
+        </div>
+      </div>
+      <div class="t-body">
+        <div class="t-top">
+          <div><div style="display:flex;align-items:center;gap:5px;margin-bottom:4px;"><span class="badge b-festival">페스티벌</span></div><div class="t-title">Waterbomb Seoul 2024</div></div>
+          <div class="t-actions">
+            <button class="t-btn edit"><i class="ti ti-edit" style="font-size:12px;"></i>수정</button>
+            <button class="t-btn del"><i class="ti ti-trash" style="font-size:12px;"></i>삭제</button>
+          </div>
+        </div>
+        <div class="t-meta"><span><i class="ti ti-calendar" style="font-size:11px;"></i> 2024.08.10</span><span><i class="ti ti-map-pin" style="font-size:11px;"></i> 잠실종합운동장</span></div>
+        <div class="t-lineup"><span class="chip" style="font-size:10px;background:var(--gray1);color:var(--gray3);">aespa</span><span class="chip" style="font-size:10px;background:var(--gray1);color:var(--gray3);">이효리</span><span class="chip" style="font-size:10px;background:var(--gray1);color:var(--gray3);">+8명</span></div>
+        <div class="t-footer"><div class="stars">★★★★<span style="color:var(--border);">★</span></div><div style="display:flex;align-items:center;gap:5px;"><span class="view-tag vt-m">일부 가림</span><span class="t-saved">2024.08.11 저장</span></div></div>
+      </div>
+    </div>
+
+    <!-- 포스터 없는 경우 -->
+    <div class="ticket">
+      <div class="t-stub" style="background:#1D9E75;"></div>
+      <div class="t-poster" style="min-height:110px;position:relative;">
+        <div class="t-poster-empty"><i class="ti ti-photo" style="font-size:20px;"></i><span>포스터<br>없음</span><div style="margin-top:4px;padding:3px 6px;border:0.5px dashed var(--border);border-radius:var(--radius-pill);font-size:9px;cursor:pointer;color:var(--gray3);">추가</div></div>
+      </div>
+      <div class="t-body">
+        <div class="t-top">
+          <div><div style="display:flex;align-items:center;gap:5px;margin-bottom:4px;"><span class="badge b-concert">콘서트</span></div><div class="t-title">Hyukoh & 새소년</div></div>
+          <div class="t-actions">
+            <button class="t-btn edit"><i class="ti ti-edit" style="font-size:12px;"></i>수정</button>
+            <button class="t-btn del"><i class="ti ti-trash" style="font-size:12px;"></i>삭제</button>
+          </div>
+        </div>
+        <div class="t-meta"><span><i class="ti ti-calendar" style="font-size:11px;"></i> 2024.07.06</span><span><i class="ti ti-map-pin" style="font-size:11px;"></i> 88잔디마당</span></div>
+        <div class="t-lineup"><span class="chip" style="font-size:10px;background:var(--gray1);color:var(--gray3);">혁오</span><span class="chip" style="font-size:10px;background:var(--gray1);color:var(--gray3);">새소년</span></div>
+        <div class="t-footer"><div class="stars">★★★★★</div><span class="view-tag vt-g">최전방</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 08. 삭제 확인 & 수정 모드 -->
+<!-- ════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">08. 삭제 확인 & 수정 모드</div>
+  <div class="screens-grid cols2">
+    <div>
+      <div class="screen-label">삭제 확인 — 2단계 방지</div>
+      <div class="delete-confirm">
+        <div class="dc-body">
+          <div class="dc-icon"><i class="ti ti-trash"></i></div>
+          <div class="dc-title">이 기록을 삭제할까요?</div>
+          <div class="dc-desc">삭제하면 세트리스트, 시야 후기, 사진까지<br>모두 사라지고 복구할 수 없어요.</div>
+          <div class="dc-record">
+            <div class="dc-record-title">DAY6 콘서트 2025</div>
+            <div class="dc-record-meta">2025.03.15 · KSPO돔 · ★★★★★</div>
+          </div>
+          <div class="dc-footer">
+            <button class="btn-o"><i class="ti ti-x"></i>취소</button>
+            <button class="btn-danger-solid"><i class="ti ti-trash"></i>삭제하기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="screen-label">수정 모드 — 기존 값 불러온 상태</div>
+      <div class="card">
+        <div class="ch"><span class="ch-t"><i class="ti ti-edit" style="color:var(--sky)"></i>기록 수정</span></div>
+        <div class="body">
+          <div class="edit-notice"><i class="ti ti-info-circle" style="font-size:14px;"></i>기존 내용을 불러왔어요. 수정 후 저장하기를 눌러주세요.</div>
+          <div class="row2 fld">
+            <div><div class="lbl">공연명</div><input class="inp" type="text" value="DAY6 콘서트 2025"></div>
+            <div><div class="lbl">날짜</div><input class="inp" type="date" value="2025-03-15"></div>
+          </div>
+          <div class="fld"><div class="lbl">공연장</div><input class="inp" type="text" value="KSPO돔"></div>
+          <div class="fld"><div class="lbl">좌석</div><input class="inp" type="text" value="1층 A구역 14열"></div>
+          <div class="fld" style="margin-bottom:0;"><div class="lbl">후기</div><textarea class="inp" rows="3">인트로부터 Zombie 시작하자마자 눈물 났고...</textarea></div>
+        </div>
+        <div class="form-footer">
+          <button class="btn-danger"><i class="ti ti-x"></i>취소</button>
+          <div class="form-footer-right"><button class="btn-p"><i class="ti ti-check"></i>저장하기</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 09. 공연장 시야 탭 -->
+<!-- ════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">09. 공연장 시야 탭 — 히트맵</div>
+  <div class="card" style="max-width:480px;">
+    <div class="ch"><span class="ch-t"><i class="ti ti-building" style="color:var(--sky)"></i>KSPO돔 시야</span><span class="ch-s">구역 클릭 시 후기 확인</span></div>
+    <div class="venue-map-wrap">
+      <div style="font-size:11px;font-weight:500;color:var(--gray3);letter-spacing:.05em;">STAGE</div>
+      <div class="venue-stage">무대</div>
+      <div class="zone-row">
+        <div class="zone-block z-g sel"><span class="zb-name">스탠딩 A</span><span class="zb-score">★ 4.8</span><span class="zb-cnt">42개</span></div>
+        <div class="zone-block z-g"><span class="zb-name">스탠딩 B</span><span class="zb-score">★ 4.6</span><span class="zb-cnt">38개</span></div>
+      </div>
+      <div class="zone-row">
+        <div class="zone-block z-g"><span class="zb-name">1층 A</span><span class="zb-score">★ 4.5</span><span class="zb-cnt">61개</span></div>
+        <div class="zone-block z-g"><span class="zb-name">1층 B</span><span class="zb-score">★ 4.3</span><span class="zb-cnt">55개</span></div>
+        <div class="zone-block z-g"><span class="zb-name">1층 C</span><span class="zb-score">★ 4.4</span><span class="zb-cnt">47개</span></div>
+      </div>
+      <div class="zone-row">
+        <div class="zone-block z-m"><span class="zb-name">1층 D</span><span class="zb-score">★ 3.2</span><span class="zb-cnt">29개</span></div>
+        <div class="zone-block z-m"><span class="zb-name">1층 E</span><span class="zb-score">★ 3.5</span><span class="zb-cnt">33개</span></div>
+        <div class="zone-block z-m"><span class="zb-name">1층 F</span><span class="zb-score">★ 3.4</span><span class="zb-cnt">28개</span></div>
+        <div class="zone-block z-m"><span class="zb-name">1층 G</span><span class="zb-score">★ 3.1</span><span class="zb-cnt">25개</span></div>
+      </div>
+      <div class="zone-row">
+        <div class="zone-block z-b"><span class="zb-name">2층 H</span><span class="zb-score">★ 2.4</span><span class="zb-cnt">18개</span></div>
+        <div class="zone-block z-b"><span class="zb-name">2층 I</span><span class="zb-score">★ 2.1</span><span class="zb-cnt">14개</span></div>
+        <div class="zone-block z-b"><span class="zb-name">2층 J</span><span class="zb-score">★ 2.6</span><span class="zb-cnt">19개</span></div>
+        <div class="zone-block z-b"><span class="zb-name">2층 K</span><span class="zb-score">★ 2.3</span><span class="zb-cnt">16개</span></div>
+      </div>
+    </div>
+    <div class="map-legend">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--green-bg);border:0.5px solid var(--green-border);"></div>잘 보임 (4점↑)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--amber-bg);border:0.5px solid var(--amber-border);"></div>일부 가림</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--red-bg);border:0.5px solid var(--red-border);"></div>많이 가림</div>
+    </div>
+    <!-- 구역 후기 -->
+    <div style="border-top:0.5px solid var(--border);padding:12px 14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:13px;font-weight:500;">스탠딩 A 구역 후기</span>
+        <span style="font-size:12px;padding:3px 9px;border-radius:var(--radius-pill);background:var(--purple-bg);color:var(--purple-text);">★ 4.8 · 42개</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;">
+        <div style="background:var(--gray1);border-radius:var(--radius-md);padding:8px;text-align:center;"><div style="font-size:17px;font-weight:500;color:var(--green-text);">88%</div><div style="font-size:10px;color:var(--gray3);">잘 보임</div></div>
+        <div style="background:var(--gray1);border-radius:var(--radius-md);padding:8px;text-align:center;"><div style="font-size:17px;font-weight:500;color:var(--amber-text);">10%</div><div style="font-size:10px;color:var(--gray3);">일부 가림</div></div>
+        <div style="background:var(--gray1);border-radius:var(--radius-md);padding:8px;text-align:center;"><div style="font-size:17px;font-weight:500;color:var(--red-text);">2%</div><div style="font-size:10px;color:var(--gray3);">많이 가림</div></div>
+      </div>
+      <div style="padding:10px 0;border-bottom:0.5px solid var(--border);">
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:5px;"><div class="avatar" style="background:var(--pink-bg);color:var(--pink-text);">민</div><span style="font-size:12px;font-weight:500;">민정_☆</span><span style="font-size:11px;color:var(--gray3);">· 스탠딩 A 최전방</span><span style="font-size:11px;color:var(--gray3);margin-left:auto;">2024.11</span></div>
+        <div style="display:flex;align-items:center;gap:5px;margin-bottom:4px;"><span style="font-size:11px;color:var(--sky);">★★★★★</span><span class="view-tag vt-g">잘 보임</span></div>
+        <div style="font-size:12px;color:var(--black);line-height:1.6;">최전방이라 무대랑 거의 붙어있었음. 멤버 표정 다 보이고 떼창 에너지 최고</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 10. 커뮤니티 피드 -->
+<!-- ════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">10. 커뮤니티 피드</div>
+  <div class="card" style="max-width:600px;">
+    <div class="ff-row">
+      <button class="ff on">전체</button>
+      <button class="ff">콘서트</button>
+      <button class="ff">페스티벌</button>
+      <button class="ff">시야 후기</button>
+      <button class="ff">별점 5점</button>
+    </div>
+    <div class="post">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><div class="avatar" style="background:var(--pink-bg);color:var(--pink-text);">민</div><span style="font-size:13px;font-weight:500;">민정_☆</span><span style="font-size:11px;color:var(--gray3);margin-left:auto;">2024.11.23</span></div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:3px;">DAY6 콘서트 2025</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:7px;font-size:11px;color:var(--gray3);"><span><i class="ti ti-map-pin" style="font-size:11px;"></i> KSPO돔</span><span><i class="ti ti-armchair" style="font-size:11px;"></i> 1층 A구역 14열</span><span style="color:var(--sky);">★★★★★</span></div>
+      <div style="display:flex;align-items:center;gap:6px;background:var(--gray1);border-radius:var(--radius-md);padding:6px 9px;margin-bottom:8px;"><div style="width:7px;height:7px;border-radius:50%;background:var(--green-border);flex-shrink:0;"></div><span style="font-size:11px;color:var(--gray3);">잘 보임 · 1층 A구역 14열</span></div>
+      <div style="font-size:13px;line-height:1.65;margin-bottom:8px;">인트로부터 Zombie 시작하자마자 눈물 났고 Hi Hello 떼창이 어마어마했음. Young K 베이스 소리 진짜 심장에서 느껴지는 수준.</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;"><span class="tag-chip">DAY6</span><span class="tag-chip">밴드</span><span class="tag-chip">울었음</span><span class="tag-chip">떼창</span></div>
+      <div style="display:flex;gap:12px;"><button class="pa-btn"><i class="ti ti-heart" style="font-size:14px;"></i>24</button><button class="pa-btn"><i class="ti ti-message" style="font-size:14px;"></i>댓글</button><button class="pa-btn"><i class="ti ti-bookmark" style="font-size:14px;"></i>저장</button></div>
+    </div>
+    <div class="post">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><div class="avatar" style="background:#E1F5EE;color:#0F6E56;">수</div><span style="font-size:13px;font-weight:500;">수정이덕질중</span><span style="font-size:11px;color:var(--gray3);margin-left:auto;">2024.08.10</span></div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:3px;">Waterbomb Seoul 2024</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:7px;font-size:11px;color:var(--gray3);"><span><i class="ti ti-map-pin" style="font-size:11px;"></i> 잠실종합운동장</span><span><i class="ti ti-armchair" style="font-size:11px;"></i> 스탠딩 A</span><span style="color:var(--sky);">★★★★<span style="color:var(--border);">★</span></span></div>
+      <div style="display:flex;align-items:center;gap:6px;background:var(--gray1);border-radius:var(--radius-md);padding:6px 9px;margin-bottom:8px;"><div style="width:7px;height:7px;border-radius:50%;background:var(--amber-border);flex-shrink:0;"></div><span style="font-size:11px;color:var(--gray3);">일부 가림 · 스탠딩 A</span></div>
+      <div style="font-size:13px;line-height:1.65;margin-bottom:8px;">이효리 무대가 레전드. aespa 신곡 무대도 예상 밖으로 너무 좋았음. 스탠딩 중간은 키 큰 사람 있으면 살짝 힘듦.</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;"><span class="tag-chip">이효리</span><span class="tag-chip">aespa</span><span class="tag-chip">스탠딩주의</span></div>
+      <div style="display:flex;gap:12px;"><button class="pa-btn"><i class="ti ti-heart" style="font-size:14px;"></i>31</button><button class="pa-btn"><i class="ti ti-message" style="font-size:14px;"></i>댓글</button><button class="pa-btn"><i class="ti ti-bookmark" style="font-size:14px;"></i>저장</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 11. AI 취향 통계 -->
+<!-- ════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">11. AI 취향 통계</div>
+  <div style="max-width:600px;display:flex;flex-direction:column;gap:10px;">
+    <div class="stat-card">
+      <div class="sc-header"><span class="sc-title">AI 취향 분석</span><span style="font-size:10px;background:var(--purple-bg);color:var(--purple-text);padding:2px 7px;border-radius:var(--radius-pill);">후기 12개 기반</span></div>
+      <div class="ai-insight">
+        <div class="ai-insight-label"><i class="ti ti-sparkles" style="font-size:12px;"></i>AI 한줄 요약</div>
+        <div class="ai-insight-text">밴드 공연에서 감정적으로 몰입하는 타입. 떼창·무대 에너지를 중요시하며, 스탠딩보다 앞열 지정석 선호. 음향과 연출에 민감하고, 인생 공연이 많은 편.</div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;padding:0 14px 12px;">
+        <span class="badge b-concert" style="font-size:11px;padding:3px 9px;">밴드 덕후</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:var(--radius-pill);background:var(--purple-bg);color:var(--purple-text);">감성 공연 선호</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:var(--radius-pill);background:var(--green-bg);color:var(--green-text);">음향 중시</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:var(--radius-pill);background:var(--amber-bg);color:var(--amber-text);">떼창 최애</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-header"><span class="sc-title">후기 감정 분포</span></div>
+      <div style="padding:8px 0 12px;">
+        <div class="mb-row"><div class="mb-lbl">긍정</div><div class="mb-bg"><div class="mb-bar" style="width:78%;background:#639922;"></div></div><div class="mb-val" style="color:var(--green-text);">78%</div></div>
+        <div class="mb-row"><div class="mb-lbl">설렘</div><div class="mb-bg"><div class="mb-bar" style="width:65%;background:#7F77DD;"></div></div><div class="mb-val" style="color:var(--purple-text);">65%</div></div>
+        <div class="mb-row"><div class="mb-lbl">감동</div><div class="mb-bg"><div class="mb-bar" style="width:54%;background:#D4537E;"></div></div><div class="mb-val" style="color:var(--pink-text);">54%</div></div>
+        <div class="mb-row"><div class="mb-lbl">아쉬움</div><div class="mb-bg"><div class="mb-bar" style="width:22%;background:#BA7517;"></div></div><div class="mb-val" style="color:var(--amber-text);">22%</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-header"><span class="sc-title">많이 간 아티스트</span></div>
+      <div style="padding:4px 0 8px;">
+        <div class="artist-row"><span class="rank-n">1</span><div class="a-dot" style="background:var(--pink-bg);color:var(--pink-text);">D6</div><span class="a-name">DAY6</span><span class="a-cnt">4회</span><div class="a-bar-bg"><div class="a-bar" style="width:100%;background:#D4537E;"></div></div></div>
+        <div class="artist-row"><span class="rank-n">2</span><div class="a-dot" style="background:var(--purple-bg);color:var(--purple-text);">혁</div><span class="a-name">Hyukoh</span><span class="a-cnt">3회</span><div class="a-bar-bg"><div class="a-bar" style="width:75%;background:#7F77DD;"></div></div></div>
+        <div class="artist-row"><span class="rank-n">3</span><div class="a-dot" style="background:#E1F5EE;color:#0F6E56;">새</div><span class="a-name">새소년</span><span class="a-cnt">2회</span><div class="a-bar-bg"><div class="a-bar" style="width:50%;background:#1D9E75;"></div></div></div>
+        <div class="artist-row"><span class="rank-n">4</span><div class="a-dot" style="background:var(--amber-bg);color:var(--amber-text);">아</div><span class="a-name">아이유</span><span class="a-cnt">2회</span><div class="a-bar-bg"><div class="a-bar" style="width:50%;background:#BA7517;"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="background:var(--black);padding:24px 40px;text-align:center;">
+  <div style="font-size:22px;font-weight:700;color:var(--white);letter-spacing:-.02em;margin-bottom:6px;">live<span style="color:var(--sky);">.</span>log</div>
+  <div style="font-size:12px;color:var(--gray3);">11개 화면 컴포넌트 · livelog MVP 기획</div>
+</div>
+
+<script>
+/* 가격 비교 */
+function calcPriceDiff() {
+  const face = parseInt(document.getElementById('facePrice').value) || 0;
+  const buy  = parseInt(document.getElementById('buyPrice').value) || 0;
+  const el   = document.getElementById('priceDiff');
+  if (face > 0 && buy > 0) {
+    const diff = buy - face;
+    el.style.display = 'block';
+    if (diff < 0) {
+      el.className = 'diff-badge diff-save';
+      el.innerHTML = '↓ 정가보다 ' + Math.abs(diff).toLocaleString() + '원 싸게 샀어요';
+    } else if (diff > 0) {
+      el.className = 'diff-badge diff-extra';
+      el.innerHTML = '↑ 정가보다 ' + diff.toLocaleString() + '원 더 냈어요 (수수료 포함)';
+    } else {
+      el.className = 'diff-badge';
+      el.style.background = 'var(--gray1)'; el.style.color = 'var(--gray3)';
+      el.innerHTML = '정가와 동일하게 구매';
+    }
+  } else { el.style.display = 'none'; }
+}
+/* 탭 토글 */
+document.querySelectorAll('.nav-tab').forEach(t => t.addEventListener('click', () => { document.querySelectorAll('.nav-tab').forEach(x => x.classList.remove('on')); t.classList.add('on'); }));
+document.querySelectorAll('.ff').forEach(b => b.addEventListener('click', () => { b.closest('.ff-row').querySelectorAll('.ff').forEach(x => x.classList.remove('on')); b.classList.add('on'); }));
+document.querySelectorAll('.tt-btn').forEach(b => b.addEventListener('click', () => { const parent = b.parentElement; parent.querySelectorAll('.tt-btn').forEach(x => x.classList.remove('on')); b.classList.add('on'); }));
+/* 시야 버튼 */
+document.querySelectorAll('.vbtn').forEach(b => b.addEventListener('click', () => { const parent = b.closest('.view-btns'); parent.querySelectorAll('.vbtn').forEach(x => { x.className = 'vbtn'; }); const idx = Array.from(parent.children).indexOf(b); b.className = 'vbtn ' + ['good','mid','bad'][idx]; }));
+/* 별점 */
+const starRows = document.querySelectorAll('.stars-row');
+starRows.forEach(row => {
+  let rating = 5;
+  const stars = row.querySelectorAll('.star-btn');
+  const upd = n => stars.forEach((s, i) => s.classList.toggle('lit', i < n));
+  stars.forEach((s, i) => {
+    s.addEventListener('click', () => { rating = i + 1; upd(rating); });
+    s.addEventListener('mouseenter', () => upd(i + 1));
+    s.addEventListener('mouseleave', () => upd(rating));
+  });
+});
+/* 세트리스트 최애 토글 */
+document.querySelectorAll('.b-fav').forEach(b => b.addEventListener('click', () => { b.classList.toggle('on'); b.textContent = b.classList.contains('on') ? '★' : '☆'; }));
+/* 구역 선택 */
+document.querySelectorAll('.zone-block').forEach(z => z.addEventListener('click', () => { document.querySelectorAll('.zone-block').forEach(x => x.classList.remove('sel')); z.classList.add('sel'); }));
+/* 모드 카드 */
+document.querySelectorAll('.mode-card').forEach(c => c.addEventListener('click', () => { document.querySelectorAll('.mode-card').forEach(x => x.classList.remove('sel')); c.classList.add('sel'); }));
+</script>
+</body>
+</html>
